@@ -1,0 +1,23 @@
+name: Build Test Deb Package
+
+on:
+  pull_request:
+    branches:
+      - main
+jobs:
+  build-test-deb-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Build Debian Package in Docker
+        run: |
+          docker run --rm -v $(pwd):/tmp debian:bookworm-slim bash -c \
+          "cd /tmp \
+          && chmod 555 OvyonOS-supervised/DEBIAN/p* \
+          && dpkg-deb --build --root-owner-group OvyonOS-supervised"
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: OvyonOS-supervised.deb
+          path: OvyonOS-supervised.deb

@@ -1,0 +1,25 @@
+
+name: Build Deb Package
+
+# yamllint disable-line rule:truthy
+on:
+  workflow_dispatch:
+  release:
+    types: ["published"]
+jobs:
+  build-deb-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Build Debian Package in Docker
+        run: |
+          docker run --rm -v $(pwd):/tmp debian:bookworm-slim bash -c \
+          "cd /tmp \
+          && chmod 555 OvyonOS-supervised/DEBIAN/p* \
+          && dpkg-deb --build --root-owner-group OvyonOS-supervised"
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: OvyonOS-supervised.deb
